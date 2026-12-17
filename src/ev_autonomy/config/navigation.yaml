@@ -1,0 +1,195 @@
+planner_server:  # Mencari rute global dari pose kursi ke tujuan.
+  ros__parameters:  # Parameter ROS 2 yang dibaca node saat mulai.
+    planner_plugins: [GridBased]  # ID planner yang dapat dipilih oleh behavior tree.
+    GridBased:  # Konfigurasi planner yang dipakai rute Teknik.
+      plugin: nav2_smac_planner/SmacPlannerHybrid  # Smac Hybrid A* mencari rute dengan posisi dan arah.
+      tolerance: 0.15  # Toleransi planner terhadap posisi tujuan, dalam meter.
+      allow_unknown: false  # Menentukan apakah pencarian rute boleh memasuki sel belum diketahui.
+      motion_model_for_search: DUBIN  # AUTO reverse menimpa menjadi REEDS_SHEPP.
+      angle_quantization_bins: 100  # Bin 3,6°. Pada grid 20 cm dan radius 1,55 m, satu belokan pencarian menempuh 10,8°.
+      minimum_turning_radius: 1.55  # Radius tikungan minimum yang direncanakan, dalam meter.
+      analytic_expansion_max_length: 6.2  # Panjang maksimum sambungan langsung yang dicoba menuju tujuan, dalam meter.
+      cost_penalty: 3.5  # Memberi bobot lebih besar pada jarak dari halangan saat Smac memilih rute.
+      smooth_path: true  # Menghaluskan rute Smac sebelum diteruskan ke controller.
+
+controller_server:  # Mengubah rute dan odometri menjadi perintah maju dan belok.
+  ros__parameters:  # Parameter ROS 2 yang dibaca node saat mulai.
+    odom_topic: /navigation/odom  # Topik odometri yang melaporkan pose dan laju kursi.
+    controller_frequency: 15.0  # Frekuensi siklus penghitungan perintah gerak, dalam Hz.
+    failure_tolerance: 1.5  # Jeda maksimum saat plugin gagal menghitung perintah, dalam detik. Selama kegagalan, controller mengirim nol.
+    progress_checker_plugin: progress_checker  # ID pemeriksa kemajuan yang digunakan controller.
+    progress_checker:  # Memeriksa apakah posisi kursi cukup berubah dari posisi acuan.
+      plugin: nav2_controller::SimpleProgressChecker  # SimpleProgressChecker menilai perpindahan dalam batas waktu.
+      required_movement_radius: 0.15  # Perpindahan minimum dari posisi acuan, dalam meter.
+      movement_time_allowance: 4.0  # Waktu yang tersedia untuk mencapai perpindahan minimum, dalam detik.
+    goal_checker_plugins: [goal_checker, sglc_landing]  # Daftar pemeriksa yang menentukan tujuan sudah tercapai.
+    goal_checker:  # Pemeriksaan tercapainya posisi dan arah tujuan.
+      plugin: nav2_controller::SimpleGoalChecker  # SimpleGoalChecker menilai jarak posisi dan arah tujuan.
+      xy_goal_tolerance: 0.5  # Jarak XY maksimum dari tujuan saat dianggap tercapai, dalam meter.
+      yaw_goal_tolerance: 0.22  # Selisih arah maksimum di tujuan, dalam radian.
+    sglc_landing:  # Pemeriksa lebih ketat agar berhenti tepat di pivot sebelum spin.
+      plugin: nav2_controller::SimpleGoalChecker
+      xy_goal_tolerance: 0.12
+      yaw_goal_tolerance: 0.30
+      stateful: true
+    controller_plugins: [FollowPath]  # Daftar controller yang dapat dipanggil untuk mengikuti rute.
+    FollowPath:  # Konfigurasi controller pengikut rute.
+      plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController  # Regulated Pure Pursuit melacak rute dan mengatur laju saat menikung.
+      desired_linear_vel: 1.54  # Target laju maju maksimum Nav2, dalam m/s. Bridge menerjemahkannya dengan tabel kalibrasi DAC.
+      min_approach_linear_velocity: 0.300568295  # Batas bawah laju saat memperlambat pendekatan ke tujuan, dalam m/s.
+      regulated_linear_scaling_min_speed: 0.329008216  # Laju minimum saat perlambatan tikungan, dalam m/s. Titik kalibrasi DAC B=0x0B20.
+      use_regulated_linear_velocity_scaling: true  # Mengaktifkan pengurangan laju yang dihitung dari kelengkungan rute.
+      regulated_linear_scaling_min_radius: 6.80  # Kurangi laju ketika radius belokan lebih kecil dari nilai ini, dalam meter.
+      lookahead_dist: 0.90  # Jarak bidik tetap, dalam meter, saat pengaturan berbasis laju dimatikan.
+      use_velocity_scaled_lookahead_dist: true  # Mengatur jarak bidik dari perkalian laju odometri dan lookahead_time.
+      min_lookahead_dist: 0.90  # Batas bawah jarak bidik berbasis laju, dalam meter.
+      max_lookahead_dist: 1.10  # Batas atas jarak bidik berbasis laju, dalam meter.
+      lookahead_time: 1.50  # Pengali waktu untuk menghitung jarak bidik dari laju odometri, dalam detik.
+      transform_tolerance: 0.35  # Toleransi waktu transformasi TF yang digunakan node, dalam detik.
+      use_collision_detection: true  # Mengaktifkan pemeriksaan benturan tapak pada lintasan yang diproyeksikan oleh controller.
+      inflation_cost_scaling_factor: 3.0  # Penurunan biaya yang dipakai RPP untuk memperkirakan jarak ke halangan. Samakan dengan inflation lokal.
+      cost_scaling_dist: 0.40  # Jarak maksimum perlambatan berdasarkan inflasi costmap lokal, dalam meter.
+      max_allowed_time_to_collision_up_to_carrot: 1.8  # Batas waktu proyeksi benturan, dalam detik. Proyeksi juga dibatasi sampai titik bidik.
+      use_rotate_to_heading: false  # Mengizinkan controller berhenti maju dan berputar untuk menghadap rute atau tujuan.
+      rotate_to_heading_angular_vel: 0.45  # Laju putar di tempat, dalam rad/s. Launcher proyek juga membaca ini sebagai batas kemudi bridge.
+      max_angular_accel: 4.2  # Batas percepatan sudut putar di tempat milik RPP, dalam rad/s².
+      allow_reversing: false  # Menentukan apakah controller boleh mengikuti segmen rute dengan mundur.
+
+bt_navigator:  # Menjalankan urutan rencana dan kendali lewat behavior tree.
+  ros__parameters:  # Parameter ROS 2 yang dibaca node saat mulai.
+    global_frame: map  # Frame koordinat yang dipakai node untuk menghitung posisi.
+    robot_base_frame: base_link  # Frame pusat poros roda penggerak yang menjadi acuan kursi.
+    odom_topic: /navigation/odom  # Topik odometri yang melaporkan pose dan laju kursi.
+    transform_tolerance: 0.35  # Toleransi waktu transformasi TF yang digunakan node, dalam detik.
+    goal_reached_tol: 0.65  # Dalam radius ini, pertahankan pendekatan akhir selama rute masih valid.
+    plugin_lib_names:  # Pustaka plugin yang mengisi simpul-simpul behavior tree.
+      - nav2_compute_path_to_pose_action_bt_node  # Meminta rute ke satu tujuan.
+      - nav2_compute_path_through_poses_action_bt_node  # Meminta rute melalui beberapa waypoint.
+      - nav2_remove_passed_goals_action_bt_node  # Mengeluarkan waypoint yang sudah dilewati dari daftar tujuan.
+      - nav2_follow_path_action_bt_node  # Meminta controller mengikuti rute.
+      - nav2_rate_controller_bt_node  # Membatasi frekuensi penghitungan ulang rute.
+      - nav2_pipeline_sequence_bt_node  # Menjalankan pembaruan rute sambil controller mengikuti rute aktif.
+      - nav2_globally_updated_goal_condition_bt_node  # Meminta rute baru saat tujuan berubah.
+      - nav2_is_path_valid_condition_bt_node  # Menguji sisa rute terhadap costmap sebelum menghitung ulang.
+      - nav2_goal_reached_condition_bt_node  # Menandai area pendekatan akhir untuk keputusan hitung ulang.
+      - nav2_recovery_node_bt_node  # Mengulang subtree navigasi dengan recovery yang dibatasi.
+      - nav2_goal_updated_condition_bt_node  # Membatalkan recovery bila operator mengirim tujuan baru.
+      - nav2_clear_costmap_service_bt_node  # Membersihkan layer dinamis sebelum mencoba ulang.
+      - nav2_wait_action_bt_node  # Menunggu halangan sementara menghilang.
+      - nav2_back_up_action_bt_node  # Mundur pendek sebagai recovery kursi roda.
+      - nav2_spin_action_bt_node  # Berputar kecil di tempat untuk mencari arah bebas.
+      - nav2_round_robin_node_bt_node  # Menggilir recovery secara terbatas.
+
+global_costmap:  # Peta biaya seluruh rute dalam koordinat Manual V2.
+  global_costmap:  # Konfigurasi node costmap global.
+    ros__parameters:  # Parameter ROS 2 yang dibaca node saat mulai.
+      global_frame: map  # Frame koordinat yang dipakai node untuk menghitung posisi.
+      robot_base_frame: base_link  # Frame pusat poros roda penggerak yang menjadi acuan kursi.
+      transform_tolerance: 0.35  # Toleransi waktu transformasi TF yang digunakan node, dalam detik.
+      update_frequency: 5.0  # Frekuensi hitung ulang costmap, dalam Hz.
+      publish_frequency: 2.0  # Frekuensi publikasi costmap ke ROS dan RViz, dalam Hz.
+      resolution: 0.2  # Ukuran sel global, dalam meter. Cocokkan dengan resolusi Manual V2.
+      track_unknown_space: true  # Mempertahankan status sel yang belum diketahui pada costmap.
+      footprint: '[[0.875, 0.33], [0.875, -0.33], [-0.26, -0.33], [-0.26, 0.33]]'  # Empat sudut tapak [x, y] dari tengah poros. x positif ke depan, y positif ke kiri.
+      footprint_padding: 0.0  # Gunakan ukuran fisik kursi pada costmap global.
+      plugins: [static_layer, obstacle_layer, inflation_layer]  # Urutan penggabungan peta statis, halangan LiDAR dan biaya di sekelilingnya.
+      static_layer:  # Memasukkan peta statis Manual V2 ke costmap.
+        plugin: nav2_costmap_2d::StaticLayer  # Lapisan peta statis bawaan Nav2.
+        map_topic: /map  # Topik yang menerbitkan occupancy grid Manual V2.
+        map_subscribe_transient_local: true  # Memungkinkan costmap menerima peta terakhir saat baru terhubung.
+      obstacle_layer:  # Mencatat halangan yang teramati dan membersihkan penandaan yang dilewati sinar bebas.
+        plugin: ev_costmap_layers::StaticPreservingObstacleLayer  # Menambahkan halangan terkonfirmasi sambil mempertahankan status statis Manual V2.
+        footprint_clearing_enabled: false  # Menentukan apakah area di bawah tapak kursi menghapus tanda halangan pada lapisan ini.
+        observation_sources: livox_clearing livox_marking  # Daftar sumber pengamatan yang diproses oleh lapisan atau monitor ini.
+        livox_clearing:  # Memakai sinar LiDAR untuk membersihkan tanda halangan dalam ruang yang kembali terlihat bebas.
+          topic: /navigation/lidar_clearing  # Pertahankan ujung sinar jauh agar Nav2 dapat menelusuri bagian dekat.
+          data_type: PointCloud2  # Jenis pesan ROS dari sumber pengamatan.
+          marking: false  # Menentukan apakah sumber ini menambahkan tanda halangan.
+          clearing: true  # Menentukan apakah sumber ini membersihkan tanda halangan dengan penelusuran sinar.
+          min_obstacle_height: 0.14  # Batas tinggi minimum titik yang dipakai lapisan, dalam meter pada frame costmap.
+          max_obstacle_height: 1.5  # Titik di atas 1,5 m dianggap overhead dan tidak menjadi halangan.
+          raytrace_max_range: 5.4  # Jangkauan maksimum sinar untuk membersihkan tanda, dalam meter.
+        livox_marking:  # Menandai halangan dari kelompok pantulan yang sudah dikonfirmasi antar-scan.
+          topic: /navigation/confirmed_obstacles  # Topik ROS untuk data pengamatan dari sumber ini.
+          data_type: PointCloud2  # Jenis pesan ROS dari sumber pengamatan.
+          marking: true  # Menentukan apakah sumber ini menambahkan tanda halangan.
+          clearing: false  # Menentukan apakah sumber ini membersihkan tanda halangan dengan penelusuran sinar.
+          min_obstacle_height: 0.14  # Batas tinggi minimum titik yang dipakai lapisan, dalam meter pada frame costmap.
+          max_obstacle_height: 1.5  # Titik di atas 1,5 m tidak ditandai sebagai halangan.
+          obstacle_max_range: 5.2  # Jangkauan penandaan LiDAR untuk memberi waktu planner mencari jalan memutar sebelum STOP.
+          observation_persistence: 0.30  # Lama observasi tanda disimpan dalam buffer, dalam detik.
+      inflation_layer:  # Memberi biaya pada sel di sekitar halangan agar rute menjaga jarak.
+        plugin: nav2_costmap_2d::InflationLayer  # Lapisan biaya jarak dari halangan bawaan Nav2.
+        inflation_radius: 0.0  # Radius pita biaya global di sekitar halangan, dalam meter.
+        cost_scaling_factor: 5.0  # Laju penurunan biaya terhadap jarak di dalam radius inflasi.
+        inflate_around_unknown: true  # Menambahkan biaya di sekitar tepi sel yang belum diketahui.
+
+local_costmap:  # Peta biaya sekitar kursi yang diperbarui saat bergerak.
+  local_costmap:  # Konfigurasi node costmap lokal.
+    ros__parameters:  # Parameter ROS 2 yang dibaca node saat mulai.
+      global_frame: odom  # Frame koordinat yang dipakai node untuk menghitung posisi.
+      robot_base_frame: base_link  # Frame pusat poros roda penggerak yang menjadi acuan kursi.
+      transform_tolerance: 0.35  # Toleransi waktu transformasi TF yang digunakan node, dalam detik.
+      rolling_window: true  # Menggeser jendela costmap lokal mengikuti posisi kursi.
+      width: 6  # Lebar jendela costmap lokal, dalam meter.
+      height: 6  # Panjang jendela costmap lokal, dalam meter.
+      resolution: 0.1  # Ukuran satu sel, dalam meter.
+      update_frequency: 8.0  # Frekuensi hitung ulang costmap, dalam Hz.
+      publish_frequency: 3.0  # Frekuensi publikasi costmap ke ROS dan RViz, dalam Hz.
+      track_unknown_space: true  # Mempertahankan status sel yang belum diketahui pada costmap.
+      footprint: '[[0.875, 0.33], [0.875, -0.33], [-0.26, -0.33], [-0.26, 0.33]]'  # Empat sudut tapak [x, y] dari tengah poros. x positif ke depan, y positif ke kiri.
+      footprint_padding: 0.0  # Gunakan ukuran fisik kursi pada costmap lokal.
+      plugins: [static_layer, obstacle_layer, inflation_layer]  # Urutan penggabungan peta statis, halangan LiDAR dan biaya di sekelilingnya.
+      static_layer:  # Memasukkan peta statis Manual V2 ke costmap.
+        plugin: nav2_costmap_2d::StaticLayer  # Lapisan peta statis bawaan Nav2.
+        map_topic: /map  # Topik yang menerbitkan occupancy grid Manual V2.
+        map_subscribe_transient_local: true  # Memungkinkan costmap menerima peta terakhir saat baru terhubung.
+      obstacle_layer:  # Mencatat halangan yang teramati dan membersihkan penandaan yang dilewati sinar bebas.
+        plugin: nav2_costmap_2d::ObstacleLayer  # Menandai halangan sementara dan menyapu ruang bebas pada costmap lokal.
+        observation_sources: livox_clearing livox_marking  # Daftar sumber pengamatan yang diproses oleh lapisan atau monitor ini.
+        livox_clearing:  # Memakai sinar LiDAR untuk membersihkan tanda halangan dalam ruang yang kembali terlihat bebas.
+          topic: /navigation/lidar_clearing  # Pertahankan ujung sinar jauh agar Nav2 dapat menelusuri bagian dekat.
+          data_type: PointCloud2  # Jenis pesan ROS dari sumber pengamatan.
+          marking: false  # Menentukan apakah sumber ini menambahkan tanda halangan.
+          clearing: true  # Menentukan apakah sumber ini membersihkan tanda halangan dengan penelusuran sinar.
+          min_obstacle_height: 0.14  # Batas tinggi minimum titik yang dipakai lapisan, dalam meter pada frame costmap.
+          max_obstacle_height: 1.5  # Titik di atas 1,5 m dianggap overhead.
+          raytrace_max_range: 5.4  # Jangkauan maksimum sinar untuk membersihkan tanda, dalam meter.
+        livox_marking:  # Menandai halangan dari kelompok pantulan yang sudah dikonfirmasi antar-scan.
+          topic: /navigation/confirmed_obstacles  # Topik ROS untuk data pengamatan dari sumber ini.
+          data_type: PointCloud2  # Jenis pesan ROS dari sumber pengamatan.
+          marking: true  # Menentukan apakah sumber ini menambahkan tanda halangan.
+          clearing: false  # Menentukan apakah sumber ini membersihkan tanda halangan dengan penelusuran sinar.
+          min_obstacle_height: 0.14  # Batas tinggi minimum titik yang dipakai lapisan, dalam meter pada frame costmap.
+          max_obstacle_height: 1.5  # Titik di atas 1,5 m tidak ditandai sebagai halangan.
+          obstacle_max_range: 5.2  # Jangkauan penandaan LiDAR. Launcher juga memakai nilai ini untuk filter bersama kedua costmap.
+          observation_persistence: 0.30  # Lama observasi tanda disimpan dalam buffer, dalam detik.
+      inflation_layer:  # Memberi biaya pada sel di sekitar halangan agar rute menjaga jarak.
+        plugin: nav2_costmap_2d::InflationLayer  # Lapisan biaya jarak dari halangan bawaan Nav2.
+        inflation_radius: 0.0  # Radius pita biaya lokal di sekitar halangan, dalam meter.
+        cost_scaling_factor: 5.0  # Laju penurunan biaya terhadap jarak di dalam radius inflasi.
+
+collision_monitor:  # Menyaring perintah gerak berdasarkan titik LiDAR di zona STOP.
+  ros__parameters:  # Parameter ROS 2 yang dibaca node saat mulai.
+    base_frame_id: base_link  # Acuan titik nol untuk zona STOP di tengah poros.
+    odom_frame_id: odom  # Frame odometri untuk kompensasi pergeseran basis jika fitur itu digunakan.
+    cmd_vel_in_topic: /navigation/controller_velocity  # Perintah maju dan belok dari controller sebelum diperiksa monitor.
+    cmd_vel_out_topic: /navigation/collision_checked  # Perintah setelah diperiksa monitor yang dibaca node AUTO.
+    stop_pub_timeout: 10.0  # Pertahankan perintah nol selama pemeriksaan kemajuan 4 detik dan satu percobaan ulang Nav2.
+    source_timeout: 0.35  # Umur maksimum scan yang dipakai monitor, dalam detik.
+    transform_tolerance: 0.25  # Toleransi waktu transformasi TF yang digunakan node, dalam detik.
+    base_shift_correction: false  # Menentukan apakah posisi titik dikompensasi atas gerak kursi sejak waktu scan.
+    polygons: [WheelchairStop]  # Daftar zona yang diperiksa monitor.
+    WheelchairStop:  # Zona STOP yang mengikuti posisi dan arah kursi.
+      type: polygon  # Memakai poligon untuk bentuk zona STOP.
+      points: [0.875, 0.33, 0.875, -0.33, -0.26, -0.33, -0.26, 0.33]  # Pasangan x,y dalam meter dari poros, positif x ke depan.
+      action_type: stop  # STOP mengirim permintaan maju dan belok nol saat zona terpicu.
+      max_points: 3  # Di Nav2 Humble, STOP terpicu ketika jumlah titik lebih dari angka ini.
+      visualize: true  # Mengaktifkan publikasi bentuk zona agar dapat ditampilkan di RViz.
+      polygon_pub_topic: /navigation/stop_zone  # Topik ROS yang menerbitkan bentuk zona STOP.
+    observation_sources: [livox]  # Daftar sumber pengamatan yang diproses oleh lapisan atau monitor ini.
+    livox:  # Sumber LiDAR untuk pemeriksaan zona STOP langsung.
+      type: pointcloud  # Menggunakan point cloud 3D sebagai sumber data zona STOP.
+      topic: /navigation/lidar_returns  # Topik ROS untuk data pengamatan dari sumber ini.
+      min_height: 0.12  # Tinggi minimum titik yang dihitung monitor, dalam meter di frame base_link.
+      max_height: 1.5  # Titik di atas 1,5 m tidak memicu STOP Collision Monitor.

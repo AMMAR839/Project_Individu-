@@ -1,0 +1,10 @@
+{
+  "reference_frame": "base_footprint",
+  "sensor_frame": "livox_frame",
+  "translation_m": {
+    "x": -0.20,
+    "y": 0.0,
+    "z": 1.53
+  },
+  "rotation_rpy_deg": null
+}

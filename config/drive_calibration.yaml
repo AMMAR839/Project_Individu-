@@ -1,0 +1,54 @@
+# Profil uji Nav2 Lingkar Teknik dari pengukuran satu sumbu.
+# Maju memakai laju XY dari perubahan pose GLIM, belok memakai laju yaw.
+# Pasangan berisi [m/s atau rad/s, besar permintaan ternormalisasi].
+bridge_config_sha256: e6a557b68ab16921c578d216e030b01b292ebce0343124e89e0e80a6eff471ea
+mount_translation_m: {x: -0.20, y: 0.0, z: 1.53}
+# RPY pemasangan yang digunakan pada pratinjau. IMU saat awal rekaman
+# 22 November mendukung roll sekitar 0.05° dan pitch sekitar +12.82°.
+mount_rpy_deg: [0.0, 12.5, 0.0]
+
+# Uji 55 kg di lantai kasar: kecepatan_bertahap_20261202_225132_128007.
+# B=0x0B10 dan B=0x0B20 juga tercatat bergerak di lantai halus.
+forward:
+  - [0.300568295, 0.088599348534]  # B=0x0B10
+  - [0.329008216, 0.093811074919]  # B=0x0B20
+  - [0.388811, 0.104234527687]     # B=0x0B40
+  # B=0x0B80: uji 55 kg di lantai halus, kecepatan_bertahap_20261202_235835_729688.
+  - [0.410471, 0.125081433225]
+  # 6 Desember, manual A=0x07FF B=0x0FF1, median odometri 1.544 m/s.
+  - [1.54, 0.4954397394136808]
+
+# Belok AUTO sambil maju atau mundur.
+left:
+  - [0.135046635, 0.010000000000]
+  - [0.300000000, 0.300000000000]
+  - [0.374421000, 0.400000000000]
+  - [0.450000000, 0.500000000000]
+
+right:
+  - [0.131369511, 0.010000000000]
+  - [0.300000000, 0.300000000000]
+  - [0.450000000, 0.500000000000]
+
+# Putar di tempat dalam AUTO, termasuk recovery Spin dari Nav2.
+# Nilai awal mengikuti kurva sebelumnya. Edit pasangan [rad/s, demand]
+# dalam urutan naik, dengan demand maksimum 0.5 per arah.
+spin_left:
+  - [0.135046635, 0.010000000000]
+  - [0.300000000, 0.300000000000]
+  - [0.374421000, 0.400000000000]
+  - [0.450000000, 0.500000000000]
+
+spin_right:
+  - [0.131369511, 0.010000000000]
+  - [0.300000000, 0.300000000000]
+  - [0.450000000, 0.500000000000]
+
+# Reverse measurements on the 55 kg smooth-floor session. AUTO is capped at
+# 0.14 m/s until a dedicated rear-clearance trial is completed.
+# Source: firmware/diagnosis_logs/jetson_transfer_uji_stik_55kg_20261202/analysis/
+# pemetaan_hex_kecepatan_55kg.csv, B=0x04F0..0x0480.
+reverse:
+  - [0.079402, 0.285850]  # B=0x04F0
+  - [0.116136, 0.418090]  # B=0x0500
+  - [0.140000, 0.500000]  # bounded AUTO endpoint below the observed 0.176 m/s

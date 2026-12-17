@@ -1,0 +1,17 @@
+collision_monitor:
+  ros__parameters:
+    polygons: [WheelchairStop, WheelchairApproach]
+    WheelchairStop:
+      # Zona STOP sama dengan tapak fisik; tidak ada margin tambahan di depan.
+      # x positif adalah arah depan kursi.
+      points: [0.875, 0.33, 0.875, -0.33, -0.26, -0.33, -0.26, 0.33]
+    WheelchairApproach:
+      type: polygon
+      action_type: approach
+      footprint_topic: /local_costmap/published_footprint
+      # Gunakan tapak dan arah perintah saat ini untuk mengurangi laju sebelum STOP.
+      time_before_collision: 3.0
+      simulation_time_step: 0.1
+      max_points: 5
+      visualize: true
+      polygon_pub_topic: /navigation/approach_footprint

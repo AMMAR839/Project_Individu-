@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202526">
+  <title>Navigasi Kampus UGM · Lingkar Teknik</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="monitor.css?v=27">
+  <script defer src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="app.js?v=39"></script>
+</head>
+<body class="map-only">
+  <header class="topbar">
+    <h1>Lingkar Teknik <span>UGM</span></h1>
+    <div class="header-status">
+      <span class="status-pill" id="connection">Monitor offline</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="perception" aria-label="Radar LiDAR">
+      <div class="perception-heading">
+        <span id="sensor" class="sensor-status">Menunggu data</span>
+      </div>
+      <div class="scan-view">
+        <canvas id="radar" width="560" height="520" aria-label="Pantulan LiDAR. Arah depan kursi di atas."></canvas>
+      </div>
+    </section>
+
+    <section class="map-panel" aria-label="Peta interaktif Fakultas Teknik UGM">
+      <header class="map-controls">
+        <h2 class="map-title">Navigasi Fakultas Teknik UGM</h2>
+        <span id="map-mode" role="status">Kampus Teknik</span>
+        <div class="map-actions" role="group" aria-label="Kontrol peta">
+          <button id="zoom-out" type="button" aria-label="Perkecil peta">−</button>
+          <button id="zoom-in" type="button" aria-label="Perbesar peta">+</button>
+          <button id="fit" type="button" aria-label="Lihat seluruh kampus" title="Lihat seluruh kampus">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="map" class="map"></div>
+      <section class="destination-controls" aria-label="Kontrol navigasi">
+          <button id="open-sglc" type="button" hidden>Lihat SGLC</button>
+          <button id="exit-sglc" type="button" aria-label="Keluar tampilan SGLC untuk memilih departemen" hidden>Keluar SGLC</button>
+          <button id="return-sglc" type="button" hidden>Kembali ke SGLC</button>
+        <button id="set-initial-pose" type="button" disabled>Titik awal</button>
+        <div id="initial-pose-map-options" class="pose-map-options" role="group" aria-label="Tampilan peta posisi awal" hidden>
+          <button id="seed-campus" type="button" aria-pressed="false">Peta kampus</button>
+          <button id="seed-lidar" type="button" aria-pressed="false">Peta LiDAR</button>
+          <button id="seed-zoom-out" type="button" aria-label="Perkecil peta posisi awal">−</button>
+          <button id="seed-zoom-in" type="button" aria-label="Perbesar peta posisi awal">+</button>
+        </div>
+        <span id="seed-heading" hidden></span>
+        <span id="initial-pose-status" role="status" hidden></span>
+        <button id="confirm-initial-pose" type="button" disabled hidden>Konfirmasi posisi</button>
+        <button id="cancel-initial-pose" type="button" hidden>Batal</button>
+        <details id="places" hidden>
+          <summary>Gedung</summary>
+          <div class="places-menu">
+        <select id="destination" aria-label="Tujuan gedung" hidden></select>
+        <select id="map-waypoint" aria-label="Titik tujuan Nav2" hidden></select>
+          </div>
+        </details>
+        <button id="pick-goal" type="button" aria-pressed="false">Tandai tujuan</button>
+        <button id="nearest-charger" type="button" disabled aria-label="Charger terdekat" title="Charger terdekat">Charger</button>
+        <small id="gamepad-hint" hidden>Tekan <b>Y</b> untuk AUTO · <b>X</b> untuk ganti tujuan</small>
+        <small id="route-preview-hint" hidden>Pratinjau jalan kampus</small>
+        <span id="goal-state" role="status"></span>
+      </section>
+
+      <div class="map-caption">
+        <p class="map-message" id="map-status" role="status" hidden></p>
+        <p class="map-message" id="data-status" role="status" hidden></p>
+        <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dock">
+    <div class="localization">
+      <span>Lokalisasi Nav2</span>
+      <strong id="location">Menunggu posisi</strong>
+      <small id="xy"></small>
+    </div>
+    <div class="dock-controls">
+      <details class="stops manual-ramp" id="manual-ramp">
+        <summary>Manual SGLC</summary>
+        <form class="waypoint-panel" id="ramp-form">
+          <label for="ramp-id">Akses</label>
+          <select id="ramp-id"><option>C1</option><option>C2</option><option>C3</option><option>C4</option></select>
+          <div class="stop-actions" id="ramp-presets">
+            <button id="ramp-top" type="button">Titik atas</button>
+            <button id="ramp-indoor" type="button">2 m ke dalam</button>
+          </div>
+          <div class="ramp-fields">
+            <label>X (m)<input id="ramp-x" type="number" step="any" required></label>
+            <label>Y (m)<input id="ramp-y" type="number" step="any" required></label>
+            <label>Arah (°)<input id="ramp-yaw" type="number" min="-180" max="180" step="any" required></label>
+          </div>
+          <div class="stop-actions">
+            <button id="ramp-mark" type="button">Tandai di peta</button>
+            <button id="ramp-send" type="submit" disabled>Kirim goal</button>
+          </div>
+          <p id="ramp-state" role="status">Memuat titik SGLC…</p>
+          <progress id="ramp-progress" max="100" value="0" aria-label="Kemajuan lintasan Nav2" hidden></progress>
+          <p id="ramp-distance" hidden></p>
+        </form>
+      </details>
+      <details class="stops">
+        <summary>Titik Nav2</summary>
+        <div class="waypoint-panel">
+          <label for="points">Waypoint Lingkar Teknik</label>
+          <select id="points"></select>
+          <div class="stop-actions">
+            <button id="save" type="button">Simpan</button>
+            <button id="download" type="button">Unduh JSON</button>
+          </div>
+          <p id="status" role="status"></p>
+        </div>
+      </details>
+    </div>
+  </footer>
+</body>
+</html>

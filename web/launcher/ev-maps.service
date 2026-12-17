@@ -1,0 +1,14 @@
+[Unit]
+Description=Lingkar Teknik Maps monitor
+
+[Service]
+Type=simple
+WorkingDirectory=%h/ros2_ws
+Environment=ROS_DOMAIN_ID=0
+Environment=ROS_LOCALHOST_ONLY=1
+ExecStart=/bin/bash -c 'source /opt/ros/humble/setup.bash && exec /usr/bin/python3 scripts/dashboard_navigasi.py'
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

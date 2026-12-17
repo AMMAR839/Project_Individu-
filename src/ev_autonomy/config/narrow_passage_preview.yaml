@@ -1,0 +1,6 @@
+# Comparison profile for a short passage. The launch rejects drive calibration.
+# Use the same obstacle layer and physical footprint as the standard profile.
+collision_monitor:
+  ros__parameters:
+    WheelchairStop:
+      points: [1.875, 0.345, 1.875, -0.345, -0.60, -0.345, -0.60, 0.345]

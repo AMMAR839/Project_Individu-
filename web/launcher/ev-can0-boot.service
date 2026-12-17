@@ -1,0 +1,18 @@
+[Unit]
+Description=Prepare EV CAN0 at boot
+BindsTo=sys-subsystem-net-devices-can0.device
+After=sys-subsystem-net-devices-can0.device
+Before=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Match only the stopped onboard controller with clean error counters.
+ExecCondition=/usr/bin/bash -o pipefail -c '[[ "$$(readlink -f /sys/class/net/can0/device)" == */c310000.mttcan ]] && /usr/sbin/ip -details -statistics link show dev can0 | /usr/bin/grep -F "can state STOPPED (berr-counter tx 0 rx 0)"'
+ExecStart=/usr/sbin/ip link set dev can0 type can bitrate 250000 loopback off listen-only off fd off restart-ms 0
+ExecStart=/usr/sbin/ip link set dev can0 up
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

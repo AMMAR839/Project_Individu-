@@ -1,0 +1,13 @@
+# Profil Gazebo untuk masuk celah lurus setelah arah kursi disejajarkan.
+controller_server:
+  ros__parameters:
+    FollowPath:
+      desired_linear_vel: 0.410471  # Batas simulasi dari titik kalibrasi maju B=0x0B80.
+      vx_std: 0.12  # Variasi kandidat laju maju, dalam m/s.
+      wz_std: 0.001  # Variasi kandidat laju putar, dalam rad/s, setelah penyelarasan.
+      wz_max: 0.0015  # Batas proyeksi belok di celah lurus. Manuver penyelarasan punya batas sendiri.
+      gamma: 0.002  # Bobot regularisasi perintah di pengoptimal MPPI.
+      regenerate_noises: true  # Perbarui sampel kandidat selama navigasi.
+      VelocityDeadbandCritic:
+        deadband_velocities: [0.329008216, 0.0, 0.0]  # Dorong kandidat menuju titik maju B=0x0B20.
+        cost_weight: 75.0  # Penalti kandidat yang terlalu pelan untuk menjaga gerak.

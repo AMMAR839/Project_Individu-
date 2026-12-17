@@ -1,0 +1,18 @@
+# Overlay for a mapped narrow passage.
+#
+# The side walls are already represented by the verified static map. Keeping
+# the live marking layer in this corridor makes its two wall returns inflate
+# into the complete 0.70 m passage and DWB correctly refuses to move. The
+# Collision Monitor remains active and still stops on a new object in the
+# forward centre of the passage.
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      plugins: [static_layer, inflation_layer]
+
+collision_monitor:
+  ros__parameters:
+    WheelchairStop:
+      # Chair half-width is 0.33 m. The 15 mm allowance is only for the
+      # mapped 0.70 m test passage and is not a general free-space setting.
+      points: [[0.875, 0.33], [0.875, -0.33], [-0.26, -0.33], [-0.26, 0.33]]

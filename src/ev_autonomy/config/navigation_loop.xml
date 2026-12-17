@@ -1,0 +1,56 @@
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <!-- The closed-loop route uses the same bounded wheelchair recovery as a
+         normal goal: wait, back up briefly, turn in place, clear dynamic
+         layers, and retry the remaining waypoints. -->
+    <RecoveryNode name="WheelchairLoopRecovery" number_of_retries="4">
+      <PipelineSequence name="TrackWaypoints">
+        <RateController hz="2.0">
+          <RecoveryNode name="ComputeRemainingWaypointsRecovery" number_of_retries="1">
+            <ReactiveSequence>
+              <RemovePassedGoals input_goals="{goals}" output_goals="{goals}" radius="0.7"/>
+              <Fallback name="PlanRemainingWaypointsIfNeeded">
+                <ReactiveSequence name="KeepValidPath">
+                  <Inverter>
+                    <GlobalUpdatedGoal/>
+                  </Inverter>
+                  <IsPathValid path="{path}"/>
+                </ReactiveSequence>
+                <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="GridBased"
+                                         server_timeout="250"/>
+              </Fallback>
+            </ReactiveSequence>
+            <ReactiveFallback name="ComputeWaypointsRecoveryFallback">
+              <GoalUpdated/>
+              <ClearEntireCostmap name="ClearGlobalCostmap-LoopContext"
+                                  service_name="global_costmap/clear_entirely_global_costmap"/>
+            </ReactiveFallback>
+          </RecoveryNode>
+        </RateController>
+        <RecoveryNode name="FollowLoopPathRecovery" number_of_retries="1">
+          <FollowPath path="{path}" controller_id="FollowPath" server_timeout="250"/>
+          <ReactiveFallback name="FollowLoopPathRecoveryFallback">
+            <GoalUpdated/>
+            <ClearEntireCostmap name="ClearLocalCostmap-LoopContext"
+                                service_name="local_costmap/clear_entirely_local_costmap"/>
+          </ReactiveFallback>
+        </RecoveryNode>
+      </PipelineSequence>
+      <ReactiveFallback name="WheelchairLoopRecoveryFallback">
+        <GoalUpdated/>
+        <RoundRobin name="WheelchairLoopRecoveryActions">
+          <Wait name="WaitForTransientObstacle" wait_duration="2.0"/>
+          <BackUp name="ShortBackUp" backup_dist="0.20" backup_speed="0.05"
+                  time_allowance="6.0"/>
+          <Spin name="SmallInPlaceTurn" spin_dist="0.70" time_allowance="8.0"/>
+          <Sequence name="ClearCostmaps">
+            <ClearEntireCostmap name="ClearLocalCostmap-LoopRecovery"
+                                service_name="local_costmap/clear_entirely_local_costmap"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-LoopRecovery"
+                                service_name="global_costmap/clear_entirely_global_costmap"/>
+          </Sequence>
+        </RoundRobin>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

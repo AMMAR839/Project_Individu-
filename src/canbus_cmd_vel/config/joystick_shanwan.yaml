@@ -1,0 +1,52 @@
+# Provisional HEX demands, not calibrated m/s. No LiDAR required.
+# joy_node inverts SDL axes: forward/left become positive.
+joy_node:
+  ros__parameters:
+    device_id: 0
+    deadzone: 0.0
+    autorepeat_rate: 50.0
+    sticky_buttons: false
+joystick_manual:
+  ros__parameters:
+    linear_axis: 1
+    angular_axis: 0
+    linear_sign: 1.0
+    angular_sign: 1.0
+    enable_button: 4       # LB on the raw xpad/SDL layout; verify in preview.
+    stop_button: 1         # B on the raw xpad/SDL layout.
+    deadzone: 0.12
+    freshness: 0.2
+    full_scale: 0.5
+    flexible_directions: true
+    axis_hysteresis: 0.15
+    allow_diagonal: true
+    publish_hz: 50.0
+canbus_cmd_vel:
+  ros__parameters:
+    enable_motion: false
+    cmd_vel_topic: /cmd_vel_joystick
+    require_joystick_enable: true
+    joystick_enable_topic: /joystick_manual/enabled
+    joystick_enable_timeout: 0.2
+    can_publish_hz: 50.0
+    allow_diagonal: true
+    soft_stop_seconds: 0.2  # Enables normal stopping. The S ramp sets its actual duration.
+    automatic_direction_change: true
+    continuous_steering: true
+    continuous_drive: true
+    extended_joystick_limits: true  # Full B range, bounded steering on A.
+    neutral_dwell_seconds: 0.1
+    slew_codes_per_second: 2560.0  # Maximum DAC code change per second.
+    ramp_profile: s_curve
+    ramp_time_constant: 0.025
+    input_full_scale: 0.5
+    turn_full_scale: 0.5
+    # Stronger minimum demand outside deadzone; output follows the selected ramp.
+    forward_start: 2560    # 0x0A00
+    forward_limit: 4095    # 0x0FFF: upper B endpoint observed on 17 Nov
+    reverse_start: 1408    # 0x0580
+    reverse_limit: 0       # 0x0000: lower B endpoint observed on 17 Nov
+    left_start: 2752       # 0x0AC0: first clear left rotation in 17 Nov HEX test
+    left_limit: 3072       # 0x0C00: about 32 deg/s in the 17 Nov trial
+    right_start: 1376      # 0x0560: first clear right rotation in 17 Nov HEX test
+    right_limit: 1024      # 0x0400: about 36 deg/s in the 17 Nov trial

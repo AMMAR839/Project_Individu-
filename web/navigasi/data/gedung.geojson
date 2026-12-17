@@ -1,0 +1,285 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "dteti",
+      "properties": {
+        "label": "DTETI",
+        "name": "Departemen Teknik Elektro dan Teknologi Informasi",
+        "legacyKey": "DTETI",
+        "description": "Jalur kembali mengikuti segmen akhir lintasan Lingkar Teknik. Titik berhenti di pintu perlu dipastikan di lokasi.",
+        "reference": "https://jteti.ugm.ac.id/event/open-house-dan-capstone-expo-dteti-ft-ugm-2024/",
+        "osmWay": 120381154,
+        "route": {
+          "type": "loop",
+          "fromWaypoint": 31,
+          "toWaypoint": 33
+        },
+        "mapAccess": {
+          "node": "7561829886",
+          "label": "Sisi DTETI · Jalan Teknika"
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              110.3714072,
+              -7.766042
+            ],
+            [
+              110.3718957,
+              -7.7661742
+            ],
+            [
+              110.3719586,
+              -7.765946
+            ],
+            [
+              110.3717936,
+              -7.7659014
+            ],
+            [
+              110.3718014,
+              -7.765873
+            ],
+            [
+              110.3720025,
+              -7.7659275
+            ],
+            [
+              110.3720673,
+              -7.7656924
+            ],
+            [
+              110.3717374,
+              -7.7656031
+            ],
+            [
+              110.3716719,
+              -7.7658405
+            ],
+            [
+              110.3714772,
+              -7.7657878
+            ],
+            [
+              110.3714072,
+              -7.766042
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dtmi",
+      "properties": {
+        "label": "Teknik Mesin",
+        "name": "Departemen Teknik Mesin dan Industri",
+        "legacyKey": "DTMI",
+        "description": "Titik berhenti dari jalur LiDAR belum dipasangkan. Pilih waypoint yang sudah kamu cocokkan dengan akses gedung.",
+        "reference": "https://senti.ft.ugm.ac.id/wp-content/uploads/sites/454/2018/10/handbook-SeNTI-2018-1.pdf#page=6",
+        "osmWay": 121883243,
+        "route": null,
+        "mapAccess": {
+          "node": "7561829887",
+          "label": "Sisi Teknik Mesin · Jalan Teknika"
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              110.3707766,
+              -7.7653408
+            ],
+            [
+              110.3712537,
+              -7.7654795
+            ],
+            [
+              110.3711843,
+              -7.7657065
+            ],
+            [
+              110.3714079,
+              -7.7657688
+            ],
+            [
+              110.3713533,
+              -7.7659686
+            ],
+            [
+              110.3709285,
+              -7.7658488
+            ],
+            [
+              110.3709973,
+              -7.7656277
+            ],
+            [
+              110.3707101,
+              -7.7655407
+            ],
+            [
+              110.3707766,
+              -7.7653408
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "teknik-kimia",
+      "properties": {
+        "label": "Teknik Kimia",
+        "name": "Departemen Teknik Kimia",
+        "legacyKey": "Teknik Kimia",
+        "description": "Kandidat akses berada di dekat lobi gedung selatan. Titik berhenti dari jalur LiDAR belum dipasangkan.",
+        "reference": "https://ft.ugm.ac.id/wp-content/uploads/sites/31/2024/03/Laporan-Kinerja-FT-UGM-2023.pdf-Final.pdf#page=31",
+        "osmWay": 121883242,
+        "route": null,
+        "mapAccess": {
+          "node": "7561829890",
+          "label": "Sisi Teknik Kimia · Jalan Teknika"
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              110.3717206,
+              -7.7651115
+            ],
+            [
+              110.3716489,
+              -7.7653516
+            ],
+            [
+              110.3713548,
+              -7.7652643
+            ],
+            [
+              110.3713099,
+              -7.7654299
+            ],
+            [
+              110.3710616,
+              -7.765358
+            ],
+            [
+              110.3711525,
+              -7.7650599
+            ],
+            [
+              110.371033,
+              -7.7650242
+            ],
+            [
+              110.3710612,
+              -7.7649318
+            ],
+            [
+              110.3711806,
+              -7.7649676
+            ],
+            [
+              110.3711855,
+              -7.7649515
+            ],
+            [
+              110.3717206,
+              -7.7651115
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sglc",
+      "properties": {
+        "label": "SGLC",
+        "name": "Smart Green Learning Center (SGLC) UGM",
+        "legacyKey": "SGLC",
+        "description": "Rute peta kampus berakhir di akses luar SGLC di Jalan Teknika.",
+        "reference": "https://ft.ugm.ac.id/gedung-sglc-sebagai-laboratorium-11-fakultas-teknik/",
+        "osmWay": 975622601,
+        "route": {
+          "type": "recorded",
+          "dataset": "sglc",
+          "id": "naik-dteti"
+        },
+        "mapAccess": {
+          "node": "7561797481",
+          "label": "Akses luar SGLC · Jalan Teknika"
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              110.372049,
+              -7.7650693
+            ],
+            [
+              110.3726187,
+              -7.7651946
+            ],
+            [
+              110.3725757,
+              -7.7653865
+            ],
+            [
+              110.3723688,
+              -7.765341
+            ],
+            [
+              110.3723594,
+              -7.7653831
+            ],
+            [
+              110.3724359,
+              -7.7653999
+            ],
+            [
+              110.3724027,
+              -7.7655481
+            ],
+            [
+              110.3720411,
+              -7.7654687
+            ],
+            [
+              110.3720748,
+              -7.7653182
+            ],
+            [
+              110.3722379,
+              -7.765354
+            ],
+            [
+              110.3722468,
+              -7.7653144
+            ],
+            [
+              110.372006,
+              -7.7652614
+            ],
+            [
+              110.372049,
+              -7.7650693
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

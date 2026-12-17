@@ -1,0 +1,28 @@
+# Nav2 Humble recovery server for the wheelchair Behavior Trees.
+# Recovery commands are remapped through /navigation/controller_velocity so
+# the existing Collision Monitor and CAN bridge remain in the command path.
+behavior_server:
+  ros__parameters:
+    costmap_topic: /local_costmap/costmap_raw
+    footprint_topic: /local_costmap/published_footprint
+    cycle_frequency: 10.0
+    # Humble shares one collision checker. Its poses must use the local grid frame.
+    global_frame: odom
+    robot_base_frame: base_link
+    transform_tolerance: 0.35
+    # On Humble the spin limits and recovery collision horizon are server parameters.
+    simulate_ahead_time: 2.0
+    max_rotational_vel: 0.45
+    min_rotational_vel: 0.12
+    rotational_acc_lim: 0.45
+    behavior_plugins: [spin, backup, wait]
+    spin:
+      plugin: nav2_behaviors/Spin
+    backup:
+      plugin: nav2_behaviors/BackUp
+      simulate_ahead_time: 1.5
+      acceleration_limit: 0.25
+      deceleration_limit: -0.35
+      minimum_speed: 0.08  # Reverse calibration starts at 0.079402 m/s.
+    wait:
+      plugin: nav2_behaviors/Wait

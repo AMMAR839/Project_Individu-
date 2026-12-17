@@ -1,0 +1,5 @@
+<library path="ev_costmap_layers">
+  <class type="ev_costmap_layers::StaticPreservingObstacleLayer" base_class_type="nav2_costmap_2d::Layer">
+    <description>Overlay live LiDAR obstacles without clearing static occupancy or unknown space.</description>
+  </class>
+</library>

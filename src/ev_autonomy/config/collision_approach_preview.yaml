@@ -1,0 +1,17 @@
+collision_monitor:
+  ros__parameters:
+    # Profil pratinjau tanpa CAN. Dimensi STOP ini untuk pembandingan replay.
+    polygons: [WheelchairStop, WheelchairApproach]
+    WheelchairStop:
+      # Preview mengikuti tapak fisik tanpa margin tambahan di depan.
+      points: [0.875, 0.33, 0.875, -0.33, -0.26, -0.33, -0.26, 0.33]
+    WheelchairApproach:
+      type: polygon
+      action_type: approach
+      footprint_topic: /local_costmap/published_footprint
+      # Periksa tapak sepanjang arah dan laju perintah 2 detik ke depan.
+      time_before_collision: 2.0
+      simulation_time_step: 0.1
+      max_points: 5
+      visualize: true
+      polygon_pub_topic: /navigation/approach_footprint

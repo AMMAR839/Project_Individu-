@@ -1,0 +1,14 @@
+# Fastest sampled points reported by the operator; not calibrated speed limits.
+# One axis at a time. The other channel remains at 0x07FF.
+# Motion must still be explicitly enabled when starting the node.
+canbus_cmd_vel:
+  ros__parameters:
+    enable_motion: false
+    forward_start: 2944  # 0x0B80
+    forward_limit: 2944
+    reverse_start: 1152  # 0x0480
+    reverse_limit: 1152
+    left_start: 2816     # 0x0B00
+    left_limit: 2816
+    right_start: 1280    # 0x0500
+    right_limit: 1280

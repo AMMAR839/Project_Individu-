@@ -1,0 +1,6 @@
+{
+  "defaultDestination": "sglc",
+  "routeFiles": {
+    "sglc": "./data/rute_uji_sglc_naik.json"
+  }
+}

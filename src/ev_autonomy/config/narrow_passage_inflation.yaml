@@ -1,0 +1,14 @@
+# Inflasi khusus pratinjau celah sempit.
+# Nilai ini hanya dipakai tanpa CAN melalui --pratinjau-celah.
+# Footprint fisik dan Collision Monitor tetap aktif.
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      inflation_layer:
+        inflation_radius: 0.05
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      inflation_layer:
+        inflation_radius: 0.05

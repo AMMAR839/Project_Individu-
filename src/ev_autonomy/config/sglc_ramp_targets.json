@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "map_sha256": "ed7265359a90c828125efe21130e71d7912a2da35e2f33c18cb0e326175c03dd",
+  "purpose": "runtime_nearest_ramp_endpoint_selection",
+  "note": "C1-C4 are audited static door/2m endpoint candidates. Nav2 must validate the live connector before FollowPath; this file does not invent a path.",
+  "ramps": [
+    {
+      "id": "C1",
+      "door": [38.5006798, -46.689585, -0.3850284],
+      "target_2m": [39.1, -49.1, -0.3850284]
+    },
+    {
+      "id": "C2",
+      "door": [56.1106845, -108.8638028, 1.5243256],
+      "target_2m": [56.9, -106.7, 0.0]
+    },
+    {
+      "id": "C3",
+      "door": [28.1, -81.5, 0.9750528535897933],
+      "target_2m": [29.2222486, -79.8445369, 0.9750528535897933]
+    },
+    {
+      "id": "C4",
+      "door": [75.3372896, -74.5454518, -2.1670891],
+      "target_2m": [74.2141318, -76.2002982, -2.1670891]
+    }
+  ]
+}

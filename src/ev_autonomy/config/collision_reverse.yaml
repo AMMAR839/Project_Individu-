@@ -1,0 +1,6 @@
+# Reverse AUTO overlay. Loaded only with auto_reverse:=true.
+collision_monitor:
+  ros__parameters:
+    WheelchairStop:
+      # Rear envelope is extended for the low-speed reverse profile.
+      points: [3.50, 0.42, 3.50, -0.42, 1.175, -0.48, -1.50, -0.48, -1.50, 0.48, 1.175, 0.48]

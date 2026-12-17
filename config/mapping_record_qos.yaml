@@ -1,0 +1,31 @@
+# Buffer high-rate IMU independently from the larger point-cloud messages.
+/livox/lidar:
+  history: keep_last
+  depth: 100
+  reliability: best_effort
+  durability: volatile
+/livox/imu:
+  history: keep_last
+  depth: 4000
+  reliability: best_effort
+  durability: volatile
+/tf_static:
+  history: keep_last
+  depth: 1
+  reliability: reliable
+  durability: transient_local
+/gps/fix:
+  history: keep_last
+  depth: 100
+  reliability: best_effort
+  durability: volatile
+/gps/heading:
+  history: keep_last
+  depth: 100
+  reliability: best_effort
+  durability: volatile
+/gps/raw:
+  history: keep_last
+  depth: 100
+  reliability: best_effort
+  durability: volatile

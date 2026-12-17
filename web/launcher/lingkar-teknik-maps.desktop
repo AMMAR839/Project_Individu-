@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Navigasi Lingkar Teknik
+Comment=Buka peta dan rute kampus di Jetson
+Exec=/home/nvidia/ros2_ws/web/launcher/jetson-launch.sh
+Icon=applications-internet
+Terminal=false
+Categories=Education;Geography;
+Keywords=Maps;Peta;UGM;Navigasi;

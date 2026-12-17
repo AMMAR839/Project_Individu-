@@ -1,0 +1,29 @@
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode name="ReverseAndReplan" number_of_retries="4">
+      <PipelineSequence name="TrackGoal">
+        <RateController hz="1.0">
+          <Fallback name="ReplanFromCurrentPose">
+            <ReactiveSequence name="KeepValidFinalApproach">
+              <Inverter><GlobalUpdatedGoal/></Inverter>
+              <GoalReached goal="{goal}"/>
+              <IsPathValid path="{path}"/>
+            </ReactiveSequence>
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased" server_timeout="250"/>
+          </Fallback>
+        </RateController>
+        <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="goal_checker" server_timeout="250"/>
+      </PipelineSequence>
+      <ReactiveFallback name="ClearanceRecovery">
+        <GoalUpdated/>
+        <RoundRobin name="WaitThenBackUp">
+          <Wait name="WaitForTransientObstacle" wait_duration="8.0"/>
+          <Sequence name="BackUpAndSettle">
+            <BackUp name="ShortBackUp" backup_dist="0.45" backup_speed="0.08" time_allowance="8.0"/>
+            <Wait name="ObserveAfterBackingUp" wait_duration="0.5"/>
+          </Sequence>
+        </RoundRobin>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

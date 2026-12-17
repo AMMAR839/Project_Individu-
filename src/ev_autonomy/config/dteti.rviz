@@ -1,0 +1,242 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: map
+    Background Color: 35; 35; 35
+    Frame Rate: 15
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Metric grid
+      Enabled: false
+      Cell Size: 1
+      Plane Cell Count: 50
+    - Class: rviz_default_plugins/Map
+      Name: Peta Nav2
+      Enabled: true
+      Alpha: 0.7
+      Topic:
+        Value: /map
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+    - Class: rviz_default_plugins/Map
+      Name: Nav2 global costmap
+      Enabled: false
+      Alpha: 0.42
+      Color Scheme: costmap
+      Topic:
+        Value: /global_costmap/costmap
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Update Topic:
+        Value: /global_costmap/costmap_updates
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Gedung dan pintu tujuan
+      Enabled: false
+      Topic:
+        Value: /navigation/campus_destinations
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+    - Class: rviz_default_plugins/PointCloud2
+      Name: DTETI original 3D map
+      Enabled: false
+      Topic:
+        Value: /dteti/map_points
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Position Transformer: XYZ
+      Color Transformer: AxisColor
+      Axis: Z
+      Style: Points
+      Size (Pixels): 2
+    - Class: rviz_default_plugins/Path
+      Name: Recorded sensor trajectory - reference only
+      Enabled: false
+      Topic:
+        Value: /dteti/reference_trajectory
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Color: 255; 200; 0
+      Line Style: Lines
+      Line Width: 0.04
+    - Class: rviz_default_plugins/Pose
+      Name: Tujuan yang dipakai Nav2
+      Enabled: true
+      Topic:
+        Value: /dteti/selected_goal
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Shape: Arrow
+      Color: 0; 255; 100
+    - Class: rviz_default_plugins/Pose
+      Name: Tujuan dari RViz
+      Enabled: true
+      Topic:
+        Value: /goal_pose
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        Depth: 1
+      Shape: Arrow
+      Color: 255; 80; 80
+    - Class: rviz_default_plugins/Pose
+      Name: Tujuan dari web
+      Enabled: true
+      Topic:
+        Value: /navigation/web_goal
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        Depth: 1
+      Shape: Arrow
+      Color: 255; 180; 65
+    - Class: rviz_default_plugins/Pose
+      Name: P3 - atas tanjakan SGLC
+      Enabled: false
+      Topic:
+        Value: /navigation/sglc_p3
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Shape: Arrow
+      Color: 255; 215; 55
+    - Class: rviz_default_plugins/Pose
+      Name: Pintu SGLC - awal rute lorong
+      Enabled: false
+      Topic:
+        Value: /navigation/sglc_door
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Shape: Arrow
+      Color: 40; 225; 235
+    - Class: rviz_default_plugins/Pose
+      Name: Lorong SGLC - tujuan
+      Enabled: false
+      Topic:
+        Value: /navigation/sglc_indoor_goal
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Shape: Arrow
+      Color: 40; 225; 235
+    - Class: rviz_default_plugins/Pose
+      Name: Recorded starting pose
+      Enabled: false
+      Topic:
+        Value: /navigation/recording_start
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Shape: Arrow
+      Color: 255; 165; 0
+    - Class: rviz_default_plugins/Marker
+      Name: Titik GPS
+      Enabled: false
+      Topic:
+        Value: /navigation/gps_hint
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        Depth: 5
+    - Class: rviz_default_plugins/PoseWithCovariance
+      Name: 2D Pose Estimate
+      Enabled: true
+      Topic:
+        Value: /initialpose
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        Depth: 1
+      Shape: Arrow
+      Color: 210; 100; 255
+      Covariance:
+        Value: false
+    - Class: rviz_default_plugins/Marker
+      Name: Posisi hasil lokalisasi
+      Enabled: true
+      Topic:
+        Value: /dteti_localization/current_pose
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        Depth: 5
+    - Class: rviz_default_plugins/Polygon
+      Name: Wheelchair footprint
+      Enabled: true
+      Alpha: 0.8
+      Color: 255; 142; 40
+      Topic:
+        Value: /local_costmap/published_footprint
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        Depth: 5
+    - Class: rviz_default_plugins/Odometry
+      Name: Wheelchair heading
+      Enabled: true
+      Keep: 1
+      Position Tolerance: 0
+      Angle Tolerance: 0
+      Covariance:
+        Value: false
+      Shape:
+        Value: Arrow
+        Alpha: 1
+        Color: 255; 142; 40
+        Shaft Length: 0.62
+        Shaft Radius: 0.04
+        Head Length: 0.23
+        Head Radius: 0.09
+      Topic:
+        Value: /navigation/odom
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        Depth: 5
+    - Class: rviz_default_plugins/Path
+      Name: Jalur Nav2
+      Enabled: true
+      Topic:
+        Value: /navigation/preview_path
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Color: 0; 200; 255
+      Line Style: Lines
+      Line Width: 0.07
+    - Class: rviz_default_plugins/Path
+      Name: Rute referensi uji SGLC
+      Enabled: false
+      Topic:
+        Value: /navigation/sglc_test_path
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Color: 255; 170; 45
+      Line Style: Lines
+      Line Width: 0.07
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic: /initialpose
+    - Class: rviz_default_plugins/SetGoal
+      Topic: /goal_pose
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 22
+      X: 4
+      Y: 1
+      Angle: 0
+Window Geometry:
+  Width: 1200
+  Height: 850
