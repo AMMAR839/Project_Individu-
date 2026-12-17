@@ -1,0 +1,63 @@
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <!--
+      Wheelchair recovery policy:
+      - replan each second while traveling; keep a valid final approach;
+      - if the controller fails, wait for a transient obstacle;
+      - try a small in-place turn;
+      - clear dynamic costmaps and try the navigation subtree again.
+
+      The parent retry count is bounded so a persistent fault cannot create an
+      endless motion loop.  The Spin action is collision-checked
+      by nav2_behaviors and its cmd_vel is routed through our Collision
+      Monitor by dteti_navigation.launch.py.
+    -->
+    <RecoveryNode name="WheelchairNavigateRecovery" number_of_retries="4">
+      <PipelineSequence name="TrackGoal">
+        <RateController hz="1.0">
+          <RecoveryNode name="ComputePathToPoseRecovery" number_of_retries="1">
+            <Fallback name="ReplanFromCurrentPose">
+              <ReactiveSequence name="KeepValidFinalApproach">
+                <Inverter>
+                  <GlobalUpdatedGoal/>
+                </Inverter>
+                <GoalReached goal="{goal}"/>
+                <IsPathValid path="{path}"/>
+              </ReactiveSequence>
+              <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased" server_timeout="250"/>
+            </Fallback>
+            <ReactiveFallback name="ComputePathRecoveryFallback">
+              <GoalUpdated/>
+              <ClearEntireCostmap name="ClearGlobalCostmap-Context"
+                                  service_name="global_costmap/clear_entirely_global_costmap"/>
+            </ReactiveFallback>
+          </RecoveryNode>
+        </RateController>
+        <RecoveryNode name="FollowPathRecovery" number_of_retries="1">
+          <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="goal_checker" server_timeout="250"/>
+          <ReactiveFallback name="FollowPathRecoveryFallback">
+            <GoalUpdated/>
+            <ClearEntireCostmap name="ClearLocalCostmap-Context"
+                                service_name="local_costmap/clear_entirely_local_costmap"/>
+          </ReactiveFallback>
+        </RecoveryNode>
+      </PipelineSequence>
+      <ReactiveFallback name="WheelchairRecoveryFallback">
+        <GoalUpdated/>
+        <RoundRobin name="WheelchairRecoveryActions">
+          <Wait name="WaitForTransientObstacle" wait_duration="2.0"/>
+          <Sequence name="StraightenCastersThenSpin">
+            <DriveOnHeading dist_to_travel="0.85" speed="0.301" time_allowance="3.0"/>
+            <Spin name="SmallInPlaceTurn" spin_dist="0.35" time_allowance="4.0"/>
+          </Sequence>
+          <Sequence name="ClearCostmaps">
+            <ClearEntireCostmap name="ClearLocalCostmap-Recovery"
+                                service_name="local_costmap/clear_entirely_local_costmap"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Recovery"
+                                service_name="global_costmap/clear_entirely_global_costmap"/>
+          </Sequence>
+        </RoundRobin>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

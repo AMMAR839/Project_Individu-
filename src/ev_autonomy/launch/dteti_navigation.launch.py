@@ -433,16 +433,27 @@ def start(context):
     # NavigateToPose for the optional RViz goal after P3.
     bt_enabled = not recorded_route and (not sglc_drive or sglc_test_route == 'ke-sglc')
     tree_name = 'navigation_auto_reverse.xml' if reverse_recovery else 'navigation.xml'
+    outdoor_recovery = bool(drive_config and free_goals and not sglc_goal and not sglc_drive
+                            and not sglc_test_route and not gps_primary and not auto_reverse
+                            and forward_limit >= .301 and float(curves['forward'][0, 0]) <= .301)
+    if outdoor_recovery:
+        tree_name = 'navigation_outdoor_recovery.xml'
     goal_tree = share / 'config' / tree_name
     if bt_enabled:
         recovery_config = share / 'config/recovery.yaml'
         actions.append(Node(
             package='nav2_behaviors', executable='behavior_server', name='behavior_server',
-            parameters=[str(recovery_config)],
+            parameters=[str(recovery_config)] + (
+                [{'behavior_plugins': ['spin', 'wait', 'drive_on_heading'],
+                  'drive_on_heading.plugin': 'nav2_behaviors/DriveOnHeading'}]
+                if outdoor_recovery else []),
             remappings=[('cmd_vel', RECOVERY_VELOCITY if reverse_recovery
                          else '/navigation/controller_velocity')], output='screen'))
         actions.append(Node(package='nav2_bt_navigator', executable='bt_navigator', name='bt_navigator',
              parameters=[navigation, {
+                 **({'plugin_lib_names': [
+                     *nav_config['bt_navigator']['ros__parameters']['plugin_lib_names'],
+                     'nav2_drive_on_heading_bt_node']} if outdoor_recovery else {}),
                  'default_nav_to_pose_bt_xml': str(goal_tree),
                  'default_nav_through_poses_bt_xml':
                      str(share / 'config' / ('navigation_loop.xml' if loop else
